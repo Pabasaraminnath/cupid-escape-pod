@@ -50,7 +50,13 @@ enemy = love.graphics.newImage("sprites/enemy.png")
   enemyX = 600
   enemyY = 200
   enemySpeed = 80
+  enemyHealth = 2
 
+bullet = love.graphics.newImage("sprites/bullet.png")
+bullet:setFilter("nearest","nearest")
+bullets ={}
+bulletSpeed = 400
+lastDirection="down"
 end
 
 function love.update(dt)
@@ -58,18 +64,22 @@ function love.update(dt)
   if love.keyboard.isDown("a")then
     playerX = playerX - playerSpeed * dt
     player = playerLeft
+    lastDirection ="left"
   end
    if love.keyboard.isDown("d")then
     playerX = playerX + playerSpeed * dt
     player = playerRight
+    lastDirection ="right"
   end
    if love.keyboard.isDown("w")then
     playerY = playerY - playerSpeed * dt
     player = playerUp
+    lastDirection = "up"
   end
    if love.keyboard.isDown("s")then
     playerY = playerY + playerSpeed * dt
     player = playerDown
+    lastDirection = "down"
 
   end
 
@@ -87,6 +97,24 @@ function love.update(dt)
   end
   if player ~= playerIdle then
     player.time = player.time + dt
+  end
+
+  for i = #bullets,1,-1 do
+    bullets[i].x=bullets[i].x + bullets[i].dx * bulletSpeed * dt
+     bullets[i].y=bullets[i].y + bullets[i].dy * bulletSpeed * dt
+
+  if bullets[i].x<0 or bullets[i].x > love.graphics.getWidth()
+   or bullets[i].y<0 or bullets[i].y>love.graphics.getHeight() then
+     table.remove(bullets,i)
+    else
+      local distanceX = bullets[i].x - enemyX
+      local distanceY = bullets[i].y - enemyY
+
+      if enemyHealth>0 and distanceX * distanceX + distanceY * distanceY < 25 * 25 then
+        enemyHealth = enemyHealth -1
+        table.remove(bullets,i)
+    end
+  end
   end
 end
 
@@ -119,6 +147,7 @@ local frame = math.floor(player.time*player.fps) % 2 + 1
       16
       )
   end
+    if enemyHealth >0 then
     love.graphics.draw(
         enemy,
         enemyX,
@@ -129,8 +158,48 @@ local frame = math.floor(player.time*player.fps) % 2 + 1
         enemy:getWidth() / 2,
         enemy:getHeight() / 2
       )
-
   end
+  for i,b in ipairs(bullets) do
+      love.graphics.draw(
+        bullet,
+        b.x,
+        b.y,
+        0,
+        2,
+        2,
+        bullet:getWidth() / 2,
+        bullet:getHeight() / 2
+      )
+  end
+
+end
+function love.keypressed(key)
+  if key == "space" then
+    local bulletX = playerX
+    local bulletY=playerY
+    local bulletDx =0
+    local bulletDy=0
+
+    if lastDirection == "right" then
+      bulletDx =1
+    elseif lastDirection == "left" then
+      bulletDx =-1
+    elseif lastDirection == "up" then
+      bulletDy =-1
+    elseif lastDirection == "down" then
+      bulletDy=1
+  end
+    table.insert(bullets,{
+        x= bulletX,
+        y = bulletY,
+        dx = bulletDx,
+        dy= bulletDyno
+    }
+    )
+  end
+  end
+
+
 
 
 
