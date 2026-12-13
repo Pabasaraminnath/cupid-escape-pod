@@ -69,10 +69,19 @@ energycollected = 0
         y = love.math.random(50,love.graphics.getHeight() -50)
     })
 end
+ rocket = love.graphics.newImage("sprites/rocket.png")
+  rocket:setFilter("nearest","nearest")
+  rocketX =400
+  rocketY = 150
+gamewon = false
 end
 
 function love.update(dt)
+   if gamewon then
+    return
+  end
   player = playerIdle
+
   if love.keyboard.isDown("a")then
     playerX = playerX - playerSpeed * dt
     player = playerLeft
@@ -128,6 +137,8 @@ function love.update(dt)
     end
   end
   end
+
+
    for i = #energies,1,-1 do
       local distanceX=playerX - energies[i].x
       local distanceY = playerY - energies[i].y
@@ -143,11 +154,30 @@ function love.update(dt)
       end
 
     end
+  if energycollected >=5 and gamewon == false then
+      local distanceX = playerX - rocketX
+      local distanceY = playerY - rocketY
+
+    if distanceX * distanceX + distanceY * distanceY < 40 * 40 then
+        gamewon = true
+      end
+    end
 end
 
 
 function love.draw()
     love.graphics.clear(0.02,0.02,0.08)
+  if gamewon then
+    love.graphics.setColor(1,1,1)
+    love.graphics.printf(
+        "MISSION COMPLETE",
+      0,
+      200,
+      love.graphics.getWidth(),
+      "center"
+    )
+  return
+  end
     love.graphics.setColor(1,1,1)
 if player == playerIdle then
     love.graphics.draw(
@@ -211,6 +241,19 @@ local frame = math.floor(player.time*player.fps) % 2 + 1
       )
     end
     love.graphics.print("Energy:" ..energycollected.. "/5",20,20,0,2,2)
+
+  if energycollected >= 5 then
+    love.graphics.draw (
+      rocket,
+      rocketX,
+      rocketY,
+      0,
+      3,
+      3,
+    rocket:getWidth() / 2,
+    rocket:getHeight() / 2
+    )
+  end
 end
 function love.keypressed(key)
   if key == "space" then
