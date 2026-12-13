@@ -57,6 +57,18 @@ bullet:setFilter("nearest","nearest")
 bullets ={}
 bulletSpeed = 400
 lastDirection="down"
+
+energy = love.graphics.newImage("sprites/energy.png")
+energy:setFilter("nearest","nearest")
+energies={}
+energycollected = 0
+
+  for i =1 ,5 do
+    table.insert(energies,{
+        x= love.math.random(50,love.graphics.getWidth() - 50),
+        y = love.math.random(50,love.graphics.getHeight() -50)
+    })
+end
 end
 
 function love.update(dt)
@@ -107,7 +119,7 @@ function love.update(dt)
    or bullets[i].y<0 or bullets[i].y>love.graphics.getHeight() then
      table.remove(bullets,i)
     else
-      local distanceX = bullets[i].x - enemyX
+      local distanceX =bullets[i].x - enemyX
       local distanceY = bullets[i].y - enemyY
 
       if enemyHealth>0 and distanceX * distanceX + distanceY * distanceY < 25 * 25 then
@@ -116,6 +128,21 @@ function love.update(dt)
     end
   end
   end
+   for i = #energies,1,-1 do
+      local distanceX=playerX - energies[i].x
+      local distanceY = playerY - energies[i].y
+  if distanceX * distanceX + distanceY * distanceY < 25 * 25 then
+        energycollected = energycollected + 1
+        table.remove(energies,i)
+
+      table.insert(energies,{
+            x = love.math.random(50,love.graphics.getWidth() -50),
+            y = love.math.random(50,love.graphics.getHeight() - 50)
+      })
+
+      end
+
+    end
 end
 
 
@@ -171,7 +198,19 @@ local frame = math.floor(player.time*player.fps) % 2 + 1
         bullet:getHeight() / 2
       )
   end
-
+   for i,e in ipairs(energies) do
+      love.graphics.draw(
+        energy,
+        e.x,
+        e.y,
+        0,
+        3,
+        3,
+        16,
+        16
+      )
+    end
+    love.graphics.print("Energy:" ..energycollected.. "/5",20,20,0,2,2)
 end
 function love.keypressed(key)
   if key == "space" then
@@ -193,7 +232,7 @@ function love.keypressed(key)
         x= bulletX,
         y = bulletY,
         dx = bulletDx,
-        dy= bulletDyno
+        dy= bulletDy
     }
     )
   end
