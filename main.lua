@@ -47,10 +47,11 @@ playerDown.image:setFilter("nearest","nearest")
   player = playerDown
 
 enemy = love.graphics.newImage("sprites/enemy.png")
-  enemyX = 600
-  enemyY = 200
+  enemies ={}
   enemySpeed = 80
-  enemyHealth = 2
+  enemytime=0
+  enemydelay = 4
+
 
 bullet = love.graphics.newImage("sprites/bullet.png")
 bullet:setFilter("nearest","nearest")
@@ -104,22 +105,34 @@ function love.update(dt)
 
   end
 
-  if enemyX < playerX then
-    enemyX = enemyX + enemySpeed * dt
+for i,e in ipairs(enemies) do
+    if e.x < playerX then
+      e.x =e.x + enemySpeed * dt
+    end
+    if e.x > playerX then
+      e.x = e.x -enemySpeed * dt
+    end
+    if e.y < playerY then
+      e.y = e.y + enemySpeed * dt
+    end
+    if e.y > playerY then
+      e.y = e.y - enemySpeed * dt
+    end
   end
-  if enemyX > playerX then
-    enemyX = enemyX - enemySpeed * dt
-  end
-  if enemyY < playerY then
-    enemyY = enemyY + enemySpeed * dt
-  end
-  if enemyY> playerY then
-    enemyY = enemyY- enemySpeed * dt
-  end
-  if player ~= playerIdle then
-    player.time = player.time + dt
-  end
-
+   enemytime = enemytime + dt
+    if enemytime >= enemydelay then
+      enemytime=0
+     table.insert(enemies,{
+        x = love.math.random(100,love.graphics.getWidth() -100),
+        y= love.math.random(100,love.graphics.getHeight() - 100),
+        health =2
+    })
+end
+ for i = #enemies,1,-1 do
+      if enemies[i].health <= 0 then
+        table.remove(enemies,i)
+      end
+      end
   for i = #bullets,1,-1 do
     bullets[i].x=bullets[i].x + bullets[i].dx * bulletSpeed * dt
      bullets[i].y=bullets[i].y + bullets[i].dy * bulletSpeed * dt
@@ -128,14 +141,19 @@ function love.update(dt)
    or bullets[i].y<0 or bullets[i].y>love.graphics.getHeight() then
      table.remove(bullets,i)
     else
-      local distanceX =bullets[i].x - enemyX
-      local distanceY = bullets[i].y - enemyY
+  for j,e in ipairs(enemies) do
+        local distanceX = bullets[i].x -e.x
+        local distanceY = bullets[i].y - e.y
 
-      if enemyHealth>0 and distanceX * distanceX + distanceY * distanceY < 25 * 25 then
-        enemyHealth = enemyHealth -1
-        table.remove(bullets,i)
-    end
+    if e.health > 0 and distanceX * distanceX + distanceY * distanceY < 25 * 25 then
+          e.health = e.health - 1
+          table.remove(bullets,i)
+          break
+        end
+      end
   end
+
+
   end
 
 
@@ -204,11 +222,11 @@ local frame = math.floor(player.time*player.fps) % 2 + 1
       16
       )
   end
-    if enemyHealth >0 then
+  for i,e in ipairs(enemies) do
     love.graphics.draw(
         enemy,
-        enemyX,
-        enemyY,
+        e.x,
+        e.y,
         0,
         4,
         4,
