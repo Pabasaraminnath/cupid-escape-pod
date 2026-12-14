@@ -4,6 +4,10 @@ function love.load()
   playerX = 400
   playerY = 300
   playerSpeed = 200
+  playerHealth = 100
+  damagetimer = 0
+  damagedelay = 1
+  playerDead = false
 
   playerIdle = love.graphics.newImage("sprites/player.png")
   player = playerIdle
@@ -81,6 +85,10 @@ function love.update(dt)
    if gamewon then
     return
   end
+
+  if playerDead then
+    return
+  end
   player = playerIdle
 
   if love.keyboard.isDown("a")then
@@ -104,7 +112,9 @@ function love.update(dt)
     lastDirection = "down"
 
   end
-
+  if damagetimer > 0 then
+    damagetimer = damagetimer - dt
+  end
 for i,e in ipairs(enemies) do
     if e.x < playerX then
       e.x =e.x + enemySpeed * dt
@@ -117,6 +127,20 @@ for i,e in ipairs(enemies) do
     end
     if e.y > playerY then
       e.y = e.y - enemySpeed * dt
+    end
+    local distanceX = playerX - e.x
+    local distanceY = playerY - e.y
+     if distanceX * distanceX + distanceY * distanceY < 30 * 30 then
+     if damagetimer <= 0 and not playerDead then
+        playerHealth = playerHealth - 10
+        damagetimer = damagedelay
+
+        if playerHealth <= 0 then
+          playerHealth =0
+          playerDead = true
+        end
+        end
+
     end
   end
    enemytime = enemytime + dt
@@ -183,6 +207,7 @@ end
 end
 
 
+
 function love.draw()
     love.graphics.clear(0.02,0.02,0.08)
   if gamewon then
@@ -196,6 +221,17 @@ function love.draw()
     )
   return
   end
+ if playerDead then
+   love.graphics.setColor(1,1,1)
+  love.graphics.printf(
+    "GAME OVER",
+    0,
+    200,
+    love.graphics.getWidth(),
+    "center"
+  )
+  return
+end
     love.graphics.setColor(1,1,1)
 if player == playerIdle then
     love.graphics.draw(
@@ -259,6 +295,8 @@ local frame = math.floor(player.time*player.fps) % 2 + 1
       )
     end
     love.graphics.print("Energy:" ..energycollected.. "/5",20,20,0,2,2)
+   love.graphics.setColor(1,1,1)
+   love.graphics.print("Health: "..playerHealth,20,65,0,2,2)
 
   if energycollected >= 5 then
     love.graphics.draw (

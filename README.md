@@ -1,5 +1,7 @@
 # Escape Pod
 
+[![Escape Pod](https://cupid.hackclub.com/api/games/69ryh5w8s7/thumbnail.png?v=4cc6233de9e1)](https://cupid.hackclub.com/play/69ryh5w8s7)
+
 you have to find fuel for your ship and fly away.while surviving from the enemy attacks .Thats why its also called EscapePod  obviously.!!!
 
 **[Play it on Cupid](https://cupid.hackclub.com/play/69ryh5w8s7)**
